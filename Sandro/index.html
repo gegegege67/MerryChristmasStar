@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1b436c" />
+  <title>Merry Christmas, Star</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">Star’s Christmas Card</div>
+      <div class="controls">
+        <button type="button" class="chip" id="coverBtn" disabled>← Start Menu</button>
+        <button type="button" class="chip" id="snowToggle" aria-pressed="true">Snow: On</button>
+        <button type="button" class="chip" id="letterBtn">Read Letter</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" aria-live="polite">
+      <section class="slide active" data-index="0" data-label="Cover">
+        <div class="card-frame">
+          <img src="asset/1.png" alt="Merry Christmas stamp card" />
+          <button type="button" class="hotspot cover-open" data-goto="1">Open Card</button>
+        </div>
+      </section>
+
+      <section class="slide" data-index="1" data-label="For Star">
+        <div class="card-frame">
+          <img src="asset/2.png" alt="For Star ocean themed Christmas card" />
+          <button type="button" class="hotspot next-peek" data-goto="2">See Your Gifts →</button>
+        </div>
+      </section>
+
+      <section class="slide" data-index="2" data-label="Gift Tree">
+        <div class="card-frame">
+          <img src="asset/3.png" alt="Little Gift For You Christmas tree with interactive items" />
+          <button type="button" class="hotspot tree-spot" style="left: 82%; top: 24%;" data-goto="3" aria-label="Open Letter"><span>Letter</span></button>
+          <button type="button" class="hotspot tree-spot" style="left: 77.5%; top: 49%;" data-goto="4" aria-label="Open Photo Tree"><span>Photos</span></button>
+          <button type="button" class="hotspot tree-spot" style="left: 89%; top: 68%;" data-goto="5" aria-label="Open Foods for You"><span>Foods</span></button>
+          <button type="button" class="hotspot tree-spot" style="left: 74.5%; top: 87%;" data-goto="6" aria-label="Open Music and QR Code"><span>Music</span></button>
+        </div>
+      </section>
+
+      <section class="slide" data-index="3" data-label="Letter">
+        <div class="card-frame">
+          <img src="asset/4.png" alt="A Letter For You addressed to Star" />
+          <button type="button" class="hotspot back-tree" data-goto="2">← Gift Tree</button>
+        </div>
+      </section>
+
+      <section class="slide" data-index="4" data-label="Memories">
+        <div class="card-frame">
+          <img src="asset/5.png" alt="Christmas photo collage tree" />
+          <button type="button" class="hotspot back-tree" data-goto="2">← Gift Tree</button>
+        </div>
+      </section>
+
+      <section class="slide" data-index="5" data-label="Foods">
+        <div class="card-frame">
+          <img src="asset/6.png" alt="Foods for You platter with chocolates, gingerbread, cookie, and pizza" />
+          <button type="button" class="hotspot back-tree" data-goto="2">← Gift Tree</button>
+        </div>
+      </section>
+
+      <section class="slide" data-index="6" data-label="Music">
+        <div class="card-frame">
+          <img src="asset/7.png" alt="Scan me QR code with vinyl record and headphones" />
+          <button type="button" class="hotspot back-tree" data-goto="2">← Gift Tree</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="nav-bar">
+      <button type="button" class="nav-btn" id="prevBtn">← Prev</button>
+      <div class="dots" id="dots" role="tablist" aria-label="Card pages"></div>
+      <button type="button" class="nav-btn" id="nextBtn">Next →</button>
+    </footer>
+  </div>
+
+  <dialog class="letter-modal" id="letterModal">
+    <form method="dialog" class="letter-box">
+      <div class="letter-head">
+        <h2>Merry Christmas, Star!</h2>
+        <button type="submit" class="close-btn" aria-label="Close letter">✕</button>
+      </div>
+      <p>
+        I hope your day is filled with lots of joy and laughter. My wish for you is that you are
+        always surrounded by supportive people who root for you and bring a positive impact to your
+        life. I hope 2027 will be a joyous year where all your plans come together and succeed.
+      </p>
+    </form>
+  </dialog>
+
+  <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const dotsContainer = document.getElementById("dots");
+    const stage = document.getElementById("stage");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const coverBtn = document.getElementById("coverBtn");
+    const letterBtn = document.getElementById("letterBtn");
+    const letterModal = document.getElementById("letterModal");
+    const snowToggle = document.getElementById("snowToggle");
+    let current = 0;
+
+    const dotButtons = slides.map((slide, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dot";
+      btn.setAttribute("aria-label", `Go to ${slide.dataset.label}`);
+      btn.setAttribute("aria-selected", "false");
+      btn.addEventListener("click", () => goTo(i));
+      dotsContainer.appendChild(btn);
+      return btn;
+    });
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      dotButtons.forEach((btn, i) => {
+        const active = i === current;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      coverBtn.disabled = current === 0;
+    }
+
+    prevBtn.addEventListener("click", () => goTo(current - 1));
+    nextBtn.addEventListener("click", () => goTo(current + 1));
+    coverBtn.addEventListener("click", () => goTo(0));
+
+    document.querySelectorAll("[data-goto]").forEach((el) => {
+      el.addEventListener("click", () => goTo(Number(el.dataset.goto)));
+    });
+
+    // Keyboard navigation
+    document.addEventListener("keydown", (e) => {
+      if (letterModal.open) return;
+      if (e.key === "ArrowRight") goTo(current + 1);
+      if (e.key === "ArrowLeft") goTo(current - 1);
+      if (e.key === "Escape" && current !== 0) goTo(0);
+    });
+
+    // Touch swipe navigation for phones
+    let touchStartX = 0;
+    let touchStartY = 0;
+    stage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    stage.addEventListener("touchend", (e) => {
+      if (letterModal.open) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) goTo(current + 1);
+        else goTo(current - 1);
+      }
+    }, { passive: true });
+
+    letterBtn.addEventListener("click", () => letterModal.showModal());
+
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let snowOn = true;
+    let flakes = [];
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initFlakes() {
+      const count = window.innerWidth < 640 ? 35 : 55;
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 2.8,
+        speed: 0.6 + Math.random() * 1.3,
+        drift: (Math.random() - 0.5) * 0.6
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (snowOn) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+          f.y += f.speed;
+          f.x += f.drift;
+          if (f.y > canvas.height) {
+            f.y = -6;
+            f.x = Math.random() * canvas.width;
+          }
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    snowToggle.addEventListener("click", () => {
+      snowOn = !snowOn;
+      snowToggle.setAttribute("aria-pressed", String(snowOn));
+      snowToggle.textContent = snowOn ? "Snow: On" : "Snow: Off";
+    });
+
+    window.addEventListener("resize", () => {
+      resizeSnow();
+      initFlakes();
+    });
+    resizeSnow();
+    initFlakes();
+    drawSnow();
+    goTo(0);
+  </script>
+</body>
+</html>

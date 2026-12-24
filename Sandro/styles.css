@@ -1,0 +1,414 @@
+:root {
+  --bg: #295f94;
+  --bg-deep: #1b436c;
+  --cream: #f7f2e7;
+  --navy: #14225c;
+  --accent: #f3d27a;
+  --shadow: 0 20px 50px rgba(8, 22, 39, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  background: radial-gradient(circle at top, #3d79b3, var(--bg) 55%, var(--bg-deep));
+  color: var(--cream);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  overflow-x: hidden;
+}
+
+.app {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 100dvh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.5vh, 16px);
+  padding:
+    max(10px, env(safe-area-inset-top))
+    clamp(12px, 3vw, 32px)
+    max(12px, env(safe-area-inset-bottom));
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 4px 18px rgba(8, 22, 39, 0.35);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip,
+.nav-btn {
+  border: 1px solid rgba(247, 242, 231, 0.35);
+  background: rgba(20, 34, 92, 0.55);
+  color: var(--cream);
+  padding: 8px 14px;
+  min-height: 38px;
+  border-radius: 999px;
+  font: 600 clamp(0.88rem, 1.2vw, 1rem)/1 "Cormorant Garamond", serif;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  touch-action: manipulation;
+  white-space: nowrap;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.chip:hover:not(:disabled),
+.nav-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(247, 242, 231, 0.2);
+  border-color: var(--accent);
+}
+
+.chip:active:not(:disabled),
+.nav-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.chip:disabled,
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y;
+}
+
+.slide {
+  display: none;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  place-items: center;
+}
+
+.slide.active {
+  display: grid;
+  animation: slideEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Fits inside BOTH width and height on laptops/desktops without clipping */
+.card-frame {
+  position: relative;
+  width: min(100%, calc((100dvh - 150px) * 16 / 9));
+  max-width: 1120px;
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  border-radius: clamp(12px, 1.8vw, 18px);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: var(--bg-deep);
+}
+
+.card-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(247, 242, 231, 0.14) 50%,
+    transparent 65%
+  );
+  transform: translateX(-140%);
+  pointer-events: none;
+}
+
+.slide.active .card-frame::after {
+  animation: sheenSweep 1.1s ease 0.15s forwards;
+}
+
+.card-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform: scale(1.02);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide.active .card-frame img {
+  transform: scale(1);
+}
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--cream);
+  background: rgba(20, 34, 92, 0.88);
+  color: var(--cream);
+  font: 600 clamp(0.8rem, 1.35vw, 1.05rem)/1 "Cormorant Garamond", serif;
+  padding: clamp(7px, 1vw, 10px) clamp(11px, 1.6vw, 16px);
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.07);
+  background: var(--accent);
+  color: var(--navy);
+  box-shadow: 0 0 0 6px rgba(243, 210, 122, 0.28), 0 12px 28px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.slide.active .tree-spot {
+  animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both, gentleFloat 3.4s ease-in-out 0.6s infinite;
+}
+
+.slide.active .tree-spot:nth-of-type(1) { animation-delay: 0.1s, 0.7s; }
+.slide.active .tree-spot:nth-of-type(2) { animation-delay: 0.2s, 1.0s; }
+.slide.active .tree-spot:nth-of-type(3) { animation-delay: 0.3s, 1.3s; }
+.slide.active .tree-spot:nth-of-type(4) { animation-delay: 0.4s, 1.6s; }
+
+.cover-open {
+  left: 50%;
+  bottom: 7%;
+  top: auto;
+  transform: translateX(-50%);
+  padding: clamp(9px, 1.3vh, 12px) clamp(20px, 3vw, 28px);
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+}
+
+.slide.active .cover-open {
+  animation: coverPulse 2.6s ease-in-out infinite;
+}
+
+.cover-open:hover,
+.cover-open:focus-visible {
+  transform: translateX(-50%) scale(1.05);
+}
+
+.next-peek {
+  right: 4%;
+  bottom: 6%;
+  left: auto;
+  top: auto;
+  transform: none;
+}
+
+.next-peek:hover,
+.next-peek:focus-visible {
+  transform: scale(1.05);
+}
+
+.back-tree {
+  left: 3.5%;
+  top: 6%;
+  transform: none;
+}
+
+.back-tree:hover,
+.back-tree:focus-visible {
+  transform: scale(1.05);
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--cream);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.dot.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.25);
+}
+
+.letter-modal {
+  border: none;
+  border-radius: 18px;
+  padding: 0;
+  max-width: 480px;
+  width: calc(100% - 28px);
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--cream);
+  color: var(--navy);
+  box-shadow: var(--shadow);
+}
+
+.letter-modal[open] {
+  animation: modalPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.letter-modal::backdrop {
+  background: rgba(8, 20, 36, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.letter-box {
+  padding: 22px;
+}
+
+.letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.letter-head h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+}
+
+.close-btn {
+  border: none;
+  background: transparent;
+  color: var(--navy);
+  font-size: 1.4rem;
+  min-width: 40px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.letter-box p {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.6;
+}
+
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes slideEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sheenSweep {
+  to { transform: translateX(140%); }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50% { transform: translate(-50%, -50%) translateY(-5px); }
+}
+
+@keyframes coverPulse {
+  0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), 0 0 0 0 rgba(243, 210, 122, 0.45); }
+  50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34), 0 0 0 10px rgba(243, 210, 122, 0); }
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Tablets */
+@media (max-width: 900px) and (orientation: portrait) {
+  .card-frame {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .topbar {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .card-frame {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .hotspot {
+    padding: 7px 11px;
+    min-height: 34px;
+  }
+
+  .cover-open {
+    padding: 10px 20px;
+    bottom: 6%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.active,
+  .slide.active .card-frame::after,
+  .slide.active .tree-spot,
+  .slide.active .cover-open,
+  .letter-modal[open] {
+    animation: none;
+  }
+  .card-frame img {
+    transform: none;
+  }
+}
